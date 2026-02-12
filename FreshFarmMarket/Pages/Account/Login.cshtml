@@ -1,0 +1,83 @@
+@page
+@model FreshFarmMarket.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-box-arrow-in-right"></i> Login to Fresh Farm Market
+                </h4>
+            </div>
+            <div class="card-body">
+                <form id="loginForm" method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Input.Email" class="form-control" type="email" 
+                                   placeholder="Enter your email" autofocus />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Input.Password" class="form-control" type="password" 
+                                   placeholder="Enter your password" />
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="Input.RememberMe" class="form-check-input" />
+                        <label asp-for="Input.RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <input type="hidden" asp-for="Input.ReCaptchaToken" id="recaptchaToken" />
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-1">
+                            <a asp-page="/Account/ForgotPassword">Forgot your password?</a>
+                        </p>
+                        <p class="mb-0">
+                            Don't have an account? <a asp-page="/Account/Register">Register here</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (!string.IsNullOrEmpty(Model.ReCaptchaSiteKey) && Model.ReCaptchaSiteKey != "YOUR_RECAPTCHA_V3_SITE_KEY")
+    {
+        <script src="https://www.google.com/recaptcha/api.js?render=@Model.ReCaptchaSiteKey"></script>
+        <script>
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                grecaptcha.ready(function() {
+                    grecaptcha.execute('@Model.ReCaptchaSiteKey', {action: 'login'}).then(function(token) {
+                        document.getElementById('recaptchaToken').value = token;
+                        document.getElementById('loginForm').submit();
+                    });
+                });
+            });
+        </script>
+    }
+}

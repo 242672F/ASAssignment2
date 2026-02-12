@@ -1,0 +1,19 @@
+@page
+@model FreshFarmMarket.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Logout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <h4>You have been logged out</h4>
+                <p class="text-muted">Thank you for visiting Fresh Farm Market!</p>
+                <a asp-page="/Account/Login" class="btn btn-success">
+                    <i class="bi bi-box-arrow-in-right"></i> Login Again
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

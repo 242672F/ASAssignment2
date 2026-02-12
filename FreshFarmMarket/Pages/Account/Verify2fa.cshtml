@@ -1,0 +1,68 @@
+@page
+@model FreshFarmMarket.Pages.Account.Verify2faModel
+@{
+    ViewData["Title"] = "Two-Factor Verification";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-shield-lock"></i> Two-Factor Verification
+                </h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Enter the 6-digit code from your authenticator app.</p>
+
+                <form method="post">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.TwoFactorCode" class="form-label"></label>
+                        <input asp-for="Input.TwoFactorCode" class="form-control form-control-lg text-center" 
+                               placeholder="000 000" maxlength="7" autocomplete="off" autofocus />
+                        <span asp-validation-for="Input.TwoFactorCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="Input.RememberMachine" class="form-check-input" />
+                        <label asp-for="Input.RememberMachine" class="form-check-label">
+                            Remember this device
+                        </label>
+                    </div>
+
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <input type="hidden" name="rememberMe" value="@Model.RememberMe" />
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg"></i> Verify
+                        </button>
+                    </div>
+                </form>
+
+                <hr />
+
+                <div class="text-center">
+                    <p class="text-muted small">Lost your authenticator?</p>
+                    <form method="post" asp-page-handler="RecoveryCode">
+                        <input type="hidden" asp-for="Input.TwoFactorCode" />
+                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                        <input type="hidden" name="rememberMe" value="@Model.RememberMe" />
+                        <p class="small">
+                            Enter a <strong>recovery code</strong> in the field above and click:
+                        </p>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-key"></i> Use Recovery Code
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

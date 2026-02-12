@@ -1,0 +1,129 @@
+@page
+@model FreshFarmMarket.Pages.Account.Enable2faModel
+@{
+    ViewData["Title"] = "Two-Factor Authentication";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-secondary text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-shield-check"></i> Two-Factor Authentication (2FA)
+                </h4>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.StatusMessage))
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @Model.StatusMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @if (TempData["RecoveryCodes"] is string[] recoveryCodes)
+                {
+                    <div class="alert alert-warning">
+                        <h5><i class="bi bi-exclamation-triangle"></i> Recovery Codes</h5>
+                        <p>Save these recovery codes in a safe place. You can use them to access your account if you lose your authenticator.</p>
+                        <div class="bg-light p-3 rounded font-monospace">
+                            @foreach (var code in recoveryCodes)
+                            {
+                                <span class="me-2">@code</span>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Is2faEnabled)
+                {
+                    <div class="alert alert-success">
+                        <i class="bi bi-shield-fill-check"></i>
+                        Two-factor authentication is currently <strong>enabled</strong>.
+                    </div>
+
+                    <form method="post" asp-page-handler="Disable">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger" 
+                                    onclick="return confirm('Are you sure you want to disable 2FA? This will make your account less secure.');">
+                                <i class="bi bi-shield-x"></i> Disable Two-Factor Authentication
+                            </button>
+                            <a asp-page="/Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Home
+                            </a>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Two-factor authentication adds an extra layer of security to your account.
+                    </div>
+
+                    <h5>Setup Instructions:</h5>
+                    <ol>
+                        <li class="mb-2">
+                            Download an authenticator app like:
+                            <ul>
+                                <li>Google Authenticator</li>
+                                <li>Microsoft Authenticator</li>
+                                <li>Authy</li>
+                            </ul>
+                        </li>
+                        <li class="mb-2">
+                            Scan the QR code or enter this key in your authenticator app:
+                            <div class="bg-light p-3 rounded mt-2">
+                                <code class="user-select-all">@Model.SharedKey</code>
+                            </div>
+                        </li>
+                        <li class="mb-2">
+                            QR Code (scan with authenticator app):
+                            <div class="mt-2 text-center">
+                                <div id="qrcode" class="d-inline-block p-3 bg-white border rounded"></div>
+                            </div>
+                        </li>
+                        <li>
+                            Enter the 6-digit code from your authenticator app below.
+                        </li>
+                    </ol>
+
+                    <form method="post" asp-page-handler="Enable">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Code" class="form-label"></label>
+                            <input asp-for="Input.Code" class="form-control" 
+                                   placeholder="Enter 6-digit code" maxlength="7" autocomplete="off" />
+                            <span asp-validation-for="Input.Code" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-shield-check"></i> Verify and Enable 2FA
+                            </button>
+                            <a asp-page="/Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Home
+                            </a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (!Model.Is2faEnabled && !string.IsNullOrEmpty(Model.AuthenticatorUri))
+    {
+        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+        <script>
+            new QRCode(document.getElementById("qrcode"), {
+                text: "@Model.AuthenticatorUri",
+                width: 200,
+                height: 200
+            });
+        </script>
+    }
+}
