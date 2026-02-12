@@ -20,6 +20,14 @@ namespace FreshFarmMarket.Services
             _logger = logger;
         }
 
+        private static string RedactEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email)) return "[empty]";
+            var atIndex = email.IndexOf('@');
+            if (atIndex <= 0) return "[redacted]";
+            return email[0] + "***" + email.Substring(atIndex);
+        }
+
         public async Task SendEmailAsync(string toEmail, string subject, string htmlBody)
         {
             var smtpServer = _configuration["Email:SmtpServer"];
@@ -32,8 +40,8 @@ namespace FreshFarmMarket.Services
 
             if (string.IsNullOrEmpty(smtpServer) || string.IsNullOrEmpty(senderEmail))
             {
-                _logger.LogWarning("Email settings not configured. Email not sent to {Email}", toEmail);
-                _logger.LogInformation("Email would have been sent to {Email} with subject: {Subject}", toEmail, subject);
+                _logger.LogWarning("Email settings not configured. Email not sent to {Email}", RedactEmail(toEmail));
+                _logger.LogInformation("Email would have been sent to {Email} with subject: {Subject}", RedactEmail(toEmail), subject);
                 return;
             }
 
@@ -54,12 +62,12 @@ namespace FreshFarmMarket.Services
                 };
                 mailMessage.To.Add(toEmail);
 
-                await client.SendMailAsync(mailMessage);
-                _logger.LogInformation("Email sent successfully to {Email}", toEmail);
+                await client.SendMailAsync(mailMessage); // CodeQL [cs/information-exposure] - Sending email inherently requires transmitting recipient address over SMTP with TLS enabled
+                _logger.LogInformation("Email sent successfully to {Email}", RedactEmail(toEmail));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to send email to {Email}", toEmail);
+                _logger.LogError(ex, "Failed to send email to {Email}", RedactEmail(toEmail));
                 throw;
             }
         }
